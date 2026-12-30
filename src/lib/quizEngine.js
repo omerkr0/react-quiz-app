@@ -1,4 +1,5 @@
 import quizData, { categories, difficulties } from "../data/QuizData.js";
+import englishQuestions from "../data/QuizData.en.js";
 
 export const STORAGE_KEY = "devquiz:v1";
 export const QUESTION_TIME = 30_000;
@@ -6,7 +7,14 @@ const questionById = new Map(quizData.map((q) => [q.id, q]));
 const categoryIds = new Set(["all", ...categories.map((c) => c.id)]);
 const difficultyIds = new Set(difficulties.map((d) => d.id));
 const modes = new Set(["practice", "timed"]);
-export const getQuestion = (id) => questionById.get(id);
+export function getQuestion(id, language = "tr") {
+  const canonical = questionById.get(id);
+  if (!canonical || language !== "en") return canonical;
+  const translation = englishQuestions[id];
+  if (!translation) throw new Error(`Missing question translation: ${id}`);
+  return { ...canonical, text: translation.text, explanation: translation.explanation,
+    options: canonical.options.map((option, index) => ({ ...option, text: translation.options[index] })) };
+}
 export const initialState = () => ({ session: null, history: [] });
 
 export function matchingQuestions(category, difficulty) {
@@ -39,10 +47,10 @@ export function createSession(config, now, id, random = Math.random) {
   };
 }
 
-export function currentQuestion(session) {
+export function currentQuestion(session, language = "tr") {
   const entry = session?.questions[session.index];
   if (!entry) return null;
-  const question = getQuestion(entry.id);
+  const question = getQuestion(entry.id, language);
   return { ...question, options: entry.optionIds.map((id) => question.options.find((o) => o.id === id)) };
 }
 
@@ -61,6 +69,32 @@ export function summary(session) {
   });
   result.percent = Math.round(result.correct * 100 / result.total);
   return result;
+}
+
+// Count only the latest result per canonical question across retained completed sessions.
+// Repeating one question many times cannot inflate topic coverage.
+export function learningOverview(history) {
+  const latest = new Map();
+  const ordered = [...history].sort((a, b) => b.finishedAt - a.finishedAt);
+  for (const session of ordered) {
+    session.questions.forEach(({ id }, index) => {
+      if (latest.has(id)) return;
+      const selectedId = session.answers[index]?.optionId;
+      const canonical = getQuestion(id);
+      latest.set(id, canonical.options.some((option) => option.id === selectedId && option.isCorrect));
+    });
+  }
+  const topics = categories.map(({ id }) => {
+    const questions = matchingQuestions(id, "all");
+    const seen = questions.filter((question) => latest.has(question.id)).length;
+    const correct = questions.filter((question) => latest.get(question.id) === true).length;
+    const missedIds = questions.filter((question) => latest.get(question.id) === false).map((question) => question.id);
+    const unseenIds = questions.filter((question) => !latest.has(question.id)).map((question) => question.id);
+    return { id, total: questions.length, seen, correct, missedIds, unseenIds, practiceIds: [...missedIds, ...unseenIds] };
+  });
+  const focus = [...topics].filter((topic) => topic.practiceIds.length)
+    .sort((a, b) => b.missedIds.length - a.missedIds.length || a.correct / a.total - b.correct / b.total)[0] ?? null;
+  return { topics, focus };
 }
 
 export function missedQuestionIds(session) {

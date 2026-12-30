@@ -35,3 +35,9 @@ React 18 · React Router · Vite · Tailwind CSS + özel CSS · Node Test Runner
 
 ## Tarayıcı regresyonu
 `npm run build` sonrasında `npx playwright install chromium` ve `npm run test:browser` komutlarını çalıştırın. Mevcut Chromium için `CHROMIUM_PATH=/usr/bin/chromium npm run test:browser` kullanılabilir. Test yalnızca yerel 127.0.0.1 önizleme sunucusunu açar; gerçek hesap veya dış servis kullanmaz.
+
+## Dil desteği ve öğrenme haritası / Localization & learning map
+
+TR / EN dil seçici, arayüzü ve 32 sorunun metnini, seçeneklerini ve açıklamalarını birlikte değiştirir. Türkçe varsayılandır. Dil tercihi quiz oturumundan ayrı saklanır; değişiklik süreyi, puanı, soru ve cevap kimliklerini veya geçmişi sıfırlamaz. Öğrenme haritası her sorunun son tamamlanan denemesini dikkate alır; tekrarlar kapsamı yapay olarak yükseltmez. Görülmemiş veya yanlış/boş cevaplanmış sorular için konu önerisi sunar.
+
+The TR/EN switch localizes every question, option, explanation and interface label. Turkish is the default. Language preference is stored independently from quiz progress; switching languages preserves answers, randomized order, score, deadlines and history. The learning map derives coverage from unique questions and their latest outcomes across retained completed sessions. History supports mode and topic filters; review supports all answers or just missed questions. All state remains browser-local.

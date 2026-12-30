@@ -1,12 +1,12 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { categories, difficulties } from "../data/QuizData";
 import { currentQuestion, QUESTION_TIME } from "../lib/quizEngine";
+import { categoryLabel, difficultyLabel, t } from "../lib/i18n";
 import Question from "./Question";
 
-function Quiz({ session, dispatch }) {
-  const question = currentQuestion(session);
+function Quiz({ session, dispatch, lang }) {
+  const question = currentQuestion(session, lang);
   const feedback = session.phase === "feedback";
   const [now, setNow] = useState(Date.now);
   const headingRef = useRef(null);
@@ -31,19 +31,22 @@ function Quiz({ session, dispatch }) {
   const progress = (session.answers.length / session.questions.length) * 100;
   return (
     <section className="quiz-layout">
-      <div className="quiz-top"><Link to="/">← Keşfet&apos;e dön</Link><span className="pill">{session.mode === "timed" ? "Zamana karşı" : "Pratik modu"}</span></div>
+      <div className="quiz-top"><Link to="/">← {t(lang, "back")}</Link><span className="pill">{t(lang, session.mode === "timed" ? "timed" : "practiceMode")}</span></div>
       <div className="quiz-progress">
-        <div><strong>Soru {index + 1} <span>/ {session.questions.length}</span></strong><span>{session.answers.length} tamamlandı</span></div>
-        <div className="progress-track" role="progressbar" aria-label="Quiz ilerlemesi" aria-valuenow={Math.round(progress)}><div style={{ width: `${progress}%` }} /></div>
+        <div><strong>{t(lang, "question", { number: index + 1 })} <span>/ {session.questions.length}</span></strong><span>{t(lang, "completed", { count: session.answers.length })}</span></div>
+        <div className="progress-track" role="progressbar" aria-label={t(lang, "quizProgress")} aria-valuenow={Math.round(progress)}><div style={{ width: `${progress}%` }} /></div>
+        <ol className="question-steps" aria-label={t(lang, "quizProgress")}>
+          {session.questions.map(({id: questionId}, position) => <li key={questionId} className={position === index ? "current" : position < session.answers.length ? "done" : ""} aria-current={position === index ? "step" : undefined} aria-label={t(lang, "question", { number: position + 1 })}>{position < index ? "✓" : position + 1}</li>)}
+        </ol>
       </div>
       <article className="panel question-panel">
-        <div className="section-heading" ref={headingRef} tabIndex={-1}>
-          <div className="question-badges"><span className="pill">{categories.find((c) => c.id === question.category).label}</span><span className="pill plain">{difficulties.find((d) => d.id === question.difficulty).label}</span></div>
-          {remaining !== null && <span className={`timer ${remaining <= 5 ? "urgent" : ""}`} role="timer" aria-label="Kalan saniye">◷ {remaining} sn <span className="timer-track" aria-hidden="true"><i style={{ width: `${Math.min(100, remaining * 100_000 / QUESTION_TIME)}%` }} /></span></span>}
+        <div className="section-heading">
+          <div className="question-badges"><span className="pill">{categoryLabel(lang, question.category)}</span><span className="pill plain">{difficultyLabel(lang, question.difficulty)}</span></div>
+          {remaining !== null && <span className={`timer ${remaining <= 5 ? "urgent" : ""}`} role="timer" aria-label={t(lang, "remainingSeconds")}>◷ {remaining} {t(lang, "seconds")} <span className="timer-track" aria-hidden="true"><i style={{ width: `${Math.min(100, remaining * 100_000 / QUESTION_TIME)}%` }} /></span></span>}
         </div>
-        <Question question={question} answer={feedback ? session.answers[index] : null} onAnswer={answer} />
+        <Question question={question} answer={feedback ? session.answers[index] : null} onAnswer={answer} headingRef={headingRef} lang={lang} />
         <div className="quiz-actions">
-          {!feedback ? <><button type="button" className="button ghost" onClick={() => answer(null)}>Bu soruyu geç</button><p>Cevabını seçince açıklama gösterilir.</p></> : <><span className="review-label">{index + 1 === session.questions.length ? "Son soru tamamlandı" : "Hazır olduğunda devam et"}</span><button className="button primary" onClick={next}>{index + 1 === session.questions.length ? "Sonucu göster" : "Sonraki soru"} →</button></>}
+          {!feedback ? <><button type="button" className="button ghost" onClick={() => answer(null)}>{t(lang, "skip")}</button><p>{t(lang, "feedbackHint")}</p></> : <><span className="review-label">{t(lang, index + 1 === session.questions.length ? "finalQuestion" : "ready")}</span><button className="button primary" onClick={next}>{t(lang, index + 1 === session.questions.length ? "showResult" : "next")} →</button></>}
         </div>
       </article>
     </section>
