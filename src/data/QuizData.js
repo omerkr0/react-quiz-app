@@ -1,34 +1,53 @@
-const quizData = [
-  {
-    id: 1,
-    text: "Hangisi frontend kapsamında değerlendirilmez?",
-    options: [
-      { id: 1, text: "Html", isCorrect: false },
-      { id: 2, text: "Css", isCorrect: false },
-      { id: 3, text: "JavaScript", isCorrect: false },
-      { id: 4, text: "Sql", isCorrect: true },
-    ],
-  },
-  {
-    id: 2,
-    text: "Hangisi backend kapsamında değerlendirilir?",
-    options: [
-      { id: 1, text: "Node.js", isCorrect: true },
-      { id: 2, text: "Typescript", isCorrect: false },
-      { id: 3, text: "Angular", isCorrect: false },
-      { id: 4, text: "React", isCorrect: false },
-    ],
-  },
-  {
-    id: 3,
-    text: "Hangisi javascript programlama dilini kullanmaz?",
-    options: [
-      { id: 1, text: "React", isCorrect: false },
-      { id: 2, text: "Angular", isCorrect: false },
-      { id: 3, text: "Vue.js", isCorrect: false },
-      { id: 4, text: ".Net", isCorrect: true },
-    ],
-  },
+export const categories = [
+  { id: "web", label: "HTML & CSS", icon: "01", description: "Semantik, erişilebilirlik ve responsive tasarım" },
+  { id: "javascript", label: "JavaScript", icon: "02", description: "Dil temelleri, asenkron akış ve veri işleme" },
+  { id: "react", label: "React", icon: "03", description: "Bileşenler, state ve performans" },
+  { id: "backend", label: "API & Backend", icon: "04", description: "HTTP, güvenlik ve veri modelleme" },
+];
+export const difficulties = [
+  { id: "all", label: "Tüm seviyeler" },
+  { id: "beginner", label: "Başlangıç" },
+  { id: "intermediate", label: "Orta" },
 ];
 
+const question = (id, category, difficulty, text, options, correctIndex, explanation) => ({
+  id, category, difficulty, text,
+  options: options.map((label, index) => ({ id: index + 1, text: label, isCorrect: index === correctIndex })),
+  explanation,
+});
+
+const quizData = [
+  question("web-01", "web", "beginner", "Sayfanın ana içeriğini belirten semantik HTML öğesi hangisidir?", ["<div>", "<main>", "<span>", "<aside>"], 1, "<main>, belgedeki baskın içeriği temsil eder. Ekran okuyucuların ana içeriğe ulaşmasını kolaylaştırır."),
+  question("web-02", "web", "beginner", "Bir görsele erişilebilir metin alternatifi hangi öznitelikle verilir?", ["title", "href", "alt", "name"], 2, "alt, anlam taşıyan görselleri açıklamak için kullanılır. Yalnızca dekoratif görsellerde alt boş bırakılabilir."),
+  question("web-03", "web", "beginner", "Flexbox’ta ana eksen boyunca hizalama için hangi özellik kullanılır?", ["align-items", "justify-content", "flex-wrap", "position"], 1, "justify-content, flex kapsayıcısının ana eksenindeki boşluğu ve öğelerin hizasını belirler."),
+  question("web-04", "web", "beginner", "Form etiketi ile giriş alanı nasıl ilişkilendirilir?", ["label for ve input id", "Aynı CSS sınıfıyla", "input alt ile", "label size ile"], 0, "label öğesinin for değeri, input öğesinin id değeriyle eşleşir. Etikete tıklamak giriş alanına odaklanmayı sağlar."),
+  question("web-05", "web", "intermediate", "CSS Grid’de eşit genişlikte üç sütunu hangi ifade oluşturur?", ["grid-template-columns: 3px", "display: block", "grid-template-columns: repeat(3, 1fr)", "grid-auto-flow: row"], 2, "repeat(3, 1fr), üç eşit esnek sütun tanımlar; kullanılabilir alan bu sütunlar arasında bölünür."),
+  question("web-06", "web", "intermediate", "Dar ekranlarda yatay taşmayı azaltan responsive yaklaşım hangisidir?", ["Tüm kapsayıcılara 1200px genişlik", "Her öğeye absolute position", "Esnek genişlik ve uygun kırılım noktaları", "Kullanıcı yakınlaştırmasını kapatmak"], 2, "Esnek ölçüler, uygun maksimum genişlikler ve içerik odaklı kırılım noktaları değişik ekranlara uyum sağlar."),
+  question("web-07", "web", "intermediate", "CSS seçicilerinde .card ile #card karşılaştığında, diğer koşullar eşitse hangisi daha özgüldür?", [".card", "#card", "İkisi aynıdır", "Dosyada ilk bulunan"], 1, "ID seçicisi, sınıf seçicisinden daha yüksek özgüllüğe sahiptir. Kaynak sırası eşit özgüllükte önem kazanır."),
+  question("web-08", "web", "intermediate", "prefers-reduced-motion medya sorgusunun amacı nedir?", ["Görüntü kalitesini düşürmek", "Ekran okuyucuyu kapatmak", "Ağ isteğini iptal etmek", "Hareket azaltma tercihini dikkate almak"], 3, "Bu sorgu, kullanıcı azaltılmış hareket tercih ettiğinde gereksiz animasyonları sınırlamayı sağlar."),
+  question("js-01", "javascript", "beginner", "Bir dizinin elemanlarını dönüştürerek yeni dizi üreten metot hangisidir?", ["push", "map", "pop", "forEach"], 1, "map, her elemana uygulanan fonksiyonun çıktılarından yeni bir dizi oluşturur."),
+  question("js-02", "javascript", "beginner", "JavaScript'te strict equality operatörü hangisidir?", ["=", "==", "===", "!="], 2, "===, otomatik tür dönüşümü yapmadan değer ve tür eşitliğini kontrol eder."),
+  question("js-03", "javascript", "beginner", "const ile tanımlanan bir nesne için aşağıdakilerden hangisi doğrudur?", ["Hiçbir özelliği değişemez", "Referans yeniden atanamaz", "Otomatik olarak dondurulur", "Yalnız sayısal değer tutar"], 1, "const, değişkenin başka bir değere atanmasını engeller; nesnenin özelliklerinin değişmesini tek başına engellemez."),
+  question("js-04", "javascript", "beginner", "false, 0 veya boş metni koruyup yalnız null / undefined için varsayılan değer veren operatör hangisidir?", ["||", "&&", "??", "==="], 2, "Nullish coalescing (??), yalnızca sol taraf null veya undefined ise sağ tarafı döndürür."),
+  question("js-05", "javascript", "intermediate", "Promise.all içindeki bir promise reddedilirse ne olur?", ["Her zaman başarılı sonuç döner", "Birleşik promise reddedilir", "Diğer işlemler otomatik iptal edilir", "Sonsuza dek bekler"], 1, "Promise.all, herhangi bir promise reddedildiğinde reddedilir. Diğer asenkron işlemler kendiliğinden iptal olmaz."),
+  question("js-06", "javascript", "intermediate", "fetch isteğinde sunucu 404 döndürürse doğru hata kontrolü nedir?", ["Yalnız catch bloğuna güvenmek", "response.ok değerini kontrol etmek", "JSON parse etmeden status’u silmek", "Daima tekrar istek atmak"], 1, "fetch bir HTTP hata kodu aldığında promise'i tek başına reddetmez. response.ok veya status kontrol edilmelidir."),
+  question("js-07", "javascript", "intermediate", "Bir arama alanında her tuş vuruşunda istek göndermek yerine kısa bir gecikme bekleme tekniği nedir?", ["Debounce", "Recursion", "Hoisting", "Serialization"], 0, "Debounce, son etkinlikten sonra belirli bir süre geçince işlem yaparak gereksiz istekleri azaltır."),
+  question("js-08", "javascript", "intermediate", "Bir nesnenin spread operatörüyle kopyalanması hangi tür kopyadır?", ["Derin kopya", "Yüzeysel kopya", "Salt okunur kopya", "JSON şeması"], 1, "Spread, yalnızca üst düzey özellikleri kopyalar. İç içe nesneler aynı referansları paylaşabilir."),
+  question("react-01", "react", "beginner", "React listelerinde key özniteliği neden önemlidir?", ["Her öğeyi otomatik renklendirmek için", "Öğelerin yeniden render boyunca kimliğini izlemek için", "CSS dosyasını yüklemek için", "Props değerini gizlemek için"], 1, "Kararlı ve benzersiz key değerleri, React'in eklenen, kaldırılan veya yer değiştiren öğeleri ayırt etmesini sağlar."),
+  question("react-02", "react", "beginner", "Bileşen içindeki değişebilen veri için yaygın hook hangisidir?", ["useState", "useRoutes", "useClass", "useStyles"], 0, "useState, bileşene state ve onu güncelleyen bir setter verir. Güncelleme yeni bir render planlar."),
+  question("react-03", "react", "beginner", "Props için doğru yaklaşım hangisidir?", ["Alıcı bileşende doğrudan değiştirilmesi", "Salt okunur giriş olarak kullanılması", "Her render'da silinmesi", "Yalnız sayısal veri alması"], 1, "Props, ebeveynin alt bileşene sağladığı girişlerdir. Alt bileşen bunları doğrudan değiştirmemelidir."),
+  question("react-04", "react", "beginner", "React'te kontrollü bir input nasıl oluşturulur?", ["Yalnız placeholder vererek", "value ve onChange değerlerini state ile bağlayarak", "input’u document.write ile üreterek", "id değerini her render’da değiştirerek"], 1, "Kontrollü input, value değerini React state'ten alır ve onChange ile bu state güncellenir."),
+  question("react-05", "react", "intermediate", "Önceki state'e bağlı sayaç artışında hangi güncelleme daha güvenilirdir?", ["setCount(count++)", "count = count + 1", "setCount(previous => previous + 1)", "setCount('count')"], 2, "Fonksiyonel güncelleme, React'in sıraya aldığı en güncel önceki state'i kullanır; eski render değerlerine bağımlılığı azaltır."),
+  question("react-06", "react", "intermediate", "useEffect ile kurulan abonelik veya zamanlayıcı nerede temizlenmelidir?", ["Bileşenin JSX'inde", "Effect'in döndürdüğü cleanup fonksiyonunda", "CSS dosyasında", "Props içinde"], 1, "Cleanup, effect yeniden kurulmadan önce veya bileşen kaldırıldığında aboneliği ve zamanlayıcıyı kapatır."),
+  question("react-07", "react", "intermediate", "Bir değerin hesaplaması pahalı değilse ve girdileri state'te mevcutsa en sade yaklaşım hangisidir?", ["Her render'da yeni state'e kopyalamak", "useEffect ile iki state'i sürekli eşitlemek", "Render sırasında girdilerden hesaplamak", "localStorage'a zorunlu kaydetmek"], 2, "Türetilen basit değerler render sırasında hesaplanabilir. Gereksiz state ve effect, tutarsızlık riskini artırır."),
+  question("react-08", "react", "intermediate", "Bir formdaki birbiriyle ilişkili birden çok geçişi tek yerde tanımlamak için hangi hook uygundur?", ["useReducer", "useId", "useRef", "useLayoutEffect"], 0, "useReducer, eylemleri ve state geçişlerini tek bir saf reducer içinde modellemeye yardımcı olur."),
+  question("api-01", "backend", "beginner", "Bir HTTP isteğinde yeni kaynak başarıyla oluşturulduğunda hangi kod uygundur?", ["201 Created", "404 Not Found", "500 Server Error", "301 Moved Permanently"], 0, "201 Created, isteğin yeni bir kaynak oluşturduğunu ifade eder."),
+  question("api-02", "backend", "beginner", "GET isteğinin temel amacı nedir?", ["Kaynağın temsilini almak", "Her zaman kayıt silmek", "Şifre değiştirmek", "Yeni kullanıcı oluşturmak"], 0, "GET bilgi almak içindir ve tasarım gereği sunucu durumunu değiştiren bir işlem olmamalıdır."),
+  question("api-03", "backend", "beginner", "Birincil anahtarın temel özelliği hangisidir?", ["Her değerin boş olması", "Tablodaki satırları benzersiz tanımlaması", "Her zaman metin tipi olması", "Sadece tarihlerde kullanılması"], 1, "Birincil anahtar bir satırı benzersiz tanımlar ve boş değer alamaz."),
+  question("api-04", "backend", "beginner", "Yetkisiz bir kullanıcı giriş bilgisi göndermediğinde tipik HTTP durum kodu nedir?", ["200", "401", "204", "409"], 1, "401, geçerli kimlik doğrulama bilgileri bulunmadığını gösterir. 403 genellikle kimliği bilinen fakat erişim izni olmayan istekler içindir."),
+  question("api-05", "backend", "intermediate", "SQL injection riskini azaltmak için dinamik kullanıcı değerleriyle hangi teknik kullanılmalıdır?", ["SQL metnine string birleştirme", "Parametreli sorgular", "Yalnız istemci doğrulaması", "Her zaman SELECT *"], 1, "Parametreli sorgular SQL komutunun yapısını kullanıcı girdisinden ayırır; sunucu tarafı doğrulaması da önemlidir."),
+  question("api-06", "backend", "intermediate", "Bir API'nin doğrulama ve yetkilendirmeyi nerede zorunlu uygulaması gerekir?", ["Yalnız CSS'te", "Yalnız tarayıcıda", "Sunucu tarafında", "README'de"], 2, "İstemci kontrolleri UX için yararlı olsa da atlanabilir. Yetkinin ve girdinin sunucuda doğrulanması gerekir."),
+  question("api-07", "backend", "intermediate", "Para transferindeki iki veritabanı güncellemesinin birlikte başarılı ya da başarısız olmasını ne sağlar?", ["CSS transition", "Transaction", "HTTP cache", "JSON.stringify"], 1, "Transaction, ilişkili işlemlerin atomik şekilde tamamlanmasını veya hata halinde geri alınmasını sağlar."),
+  question("api-08", "backend", "intermediate", "Ödeme bildirimlerinin tekrarlanması halinde çifte kayıt oluşmasını engelleyen tasarım ilkesi hangisidir?", ["Idempotency", "Pagination", "Compression", "CORS"], 0, "Idempotency, aynı benzersiz işlem anahtarıyla tekrar gelen olayın ikinci kez yan etki yaratmamasını hedefler."),
+];
 export default quizData;

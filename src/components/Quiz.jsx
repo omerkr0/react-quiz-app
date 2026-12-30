@@ -1,88 +1,52 @@
-import { useState, useEffect, useCallback } from "react";
-import quizData from "../data/QuizData";
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { categories, difficulties } from "../data/QuizData";
+import { currentQuestion, QUESTION_TIME } from "../lib/quizEngine";
 import Question from "./Question";
-import Result from "./Result";
 
-function Quiz() {
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [score, setScore] = useState(0);
-  const [showResult, setShowResult] = useState(false);
-  const [remainingTime, setRemainingTime] = useState(10);
-
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option);
-  };
-
-  const handleNextQuestion = useCallback(() => {
-    if (selectedOption && selectedOption.isCorrect) {
-      setScore(score + 1);
-    }
-    setSelectedOption(null);
-    setRemainingTime(10);
-    if (currentQuestion + 1 < quizData.length) {
-      setCurrentQuestion(currentQuestion + 1);
-    } else {
-      setShowResult(true);
-    }
-  }, [selectedOption, currentQuestion, score]);
-
-  // 1. useEffect, starts and cleans the timer
+function Quiz({ session, dispatch }) {
+  const question = currentQuestion(session);
+  const feedback = session.phase === "feedback";
+  const [now, setNow] = useState(Date.now);
+  const headingRef = useRef(null);
+  const { deadline, index, id } = session;
+  const remaining = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (remainingTime > 0) {
-        setRemainingTime((prevTime) => prevTime - 1);
-      } else {
-        handleNextQuestion(); // Go to the next question when time runs out
-      }
-    }, 1000);
+    setNow(Date.now());
+    if (deadline === null) return;
+    const tick = () => {
+      const time = Date.now();
+      setNow(time);
+      if (time >= deadline) dispatch({ type: "ANSWER", index, sessionId: id, optionId: null, now: time });
+    };
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [deadline, dispatch, index, id]);
+  useEffect(() => { headingRef.current?.focus(); }, [index]);
+  const answer = (optionId) => dispatch({ type: "ANSWER", index, sessionId: id, optionId, now: Date.now() });
+  const next = () => dispatch({ type: "NEXT", index, sessionId: id, now: Date.now() });
 
-    // Cleanup function
-    return () => clearInterval(timer); // Clear the timer
-  }, [remainingTime, handleNextQuestion]); // Re-run when the timer is recreated or the component changes
-
-  // 2. Control for showing the result screen
-  if (showResult) {
-    return <Result score={score} />;
-  }
-
-  // 3. Get the current question
-  const currentQues = quizData[currentQuestion];
-
-  // 4. Construct the component return
+  const progress = (session.answers.length / session.questions.length) * 100;
   return (
-    <div className="flex flex-col justify-center items-center h-screen">
-      <div className="max-w-lg px-4 py-2 mx-3 bg-gray-200 rounded-xl shadow-lg">
-        <div className="flex justify-between items-center mb-4 text-base sm:text-lg font-semibold ">
-          <p>Quiz App</p>
-          <p>
-            Süre: {remainingTime === 0 ? "Bitti" : `${remainingTime} saniye`}
-          </p>
-        </div>
-        <Question
-          question={currentQues}
-          onOptionSelect={handleOptionSelect}
-          selectedOption={selectedOption}
-        />
-        <div className="flex justify-between font-semibold">
-          <span className="flex items-end text-center ">
-            {currentQuestion + 1}/{quizData.length}
-          </span>
-          <button
-            onClick={handleNextQuestion}
-            className={`sm:text-base text-sm font-medium bg-blue-500 hover:bg-blue-700 text-white py-2 px-4 rounded-xl mt-5 focus:outline-none ${
-              !selectedOption ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-            disabled={!selectedOption}
-          >
-            {currentQuestion === quizData.length - 1
-              ? "Quiz'i Bitir"
-              : "Sonraki Soru"}
-          </button>
-        </div>
+    <section className="quiz-layout">
+      <div className="quiz-top"><Link to="/">← Keşfet&apos;e dön</Link><span className="pill">{session.mode === "timed" ? "Zamana karşı" : "Pratik modu"}</span></div>
+      <div className="quiz-progress">
+        <div><strong>Soru {index + 1} <span>/ {session.questions.length}</span></strong><span>{session.answers.length} tamamlandı</span></div>
+        <div className="progress-track" role="progressbar" aria-label="Quiz ilerlemesi" aria-valuenow={Math.round(progress)}><div style={{ width: `${progress}%` }} /></div>
       </div>
-    </div>
+      <article className="panel question-panel">
+        <div className="section-heading" ref={headingRef} tabIndex={-1}>
+          <div className="question-badges"><span className="pill">{categories.find((c) => c.id === question.category).label}</span><span className="pill plain">{difficulties.find((d) => d.id === question.difficulty).label}</span></div>
+          {remaining !== null && <span className={`timer ${remaining <= 5 ? "urgent" : ""}`} role="timer" aria-label="Kalan saniye">◷ {remaining} sn <span className="timer-track" aria-hidden="true"><i style={{ width: `${Math.min(100, remaining * 100_000 / QUESTION_TIME)}%` }} /></span></span>}
+        </div>
+        <Question question={question} answer={feedback ? session.answers[index] : null} onAnswer={answer} />
+        <div className="quiz-actions">
+          {!feedback ? <><button type="button" className="button ghost" onClick={() => answer(null)}>Bu soruyu geç</button><p>Cevabını seçince açıklama gösterilir.</p></> : <><span className="review-label">{index + 1 === session.questions.length ? "Son soru tamamlandı" : "Hazır olduğunda devam et"}</span><button className="button primary" onClick={next}>{index + 1 === session.questions.length ? "Sonucu göster" : "Sonraki soru"} →</button></>}
+        </div>
+      </article>
+    </section>
   );
 }
-
 export default Quiz;
