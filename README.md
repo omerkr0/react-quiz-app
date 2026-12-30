@@ -14,7 +14,7 @@ Eski üç soruluk React quiz uygulamasının geliştirilmiş sürümü. HTML/CSS
 Kullanıcı hesabı, sunucu veya dış API yoktur. İlerleme yalnızca aynı tarayıcının localStorage alanında saklanır; cihazlar arasında senkronize olmaz ve kullanıcı tarafından değiştirilebilir. Bu nedenle resmi sınav veya güvenli değerlendirme sistemi değildir.
 
 ## Yerelde çalıştırma
-Node.js 20+ ve npm gerekir.
+Node.js 24.x ve npm gerekir.
 ```bash
 npm ci
 npm run dev
@@ -23,7 +23,7 @@ npm run lint
 npm run build
 npm run preview
 ```
-Vite'in gösterdiği yerel adresi açın. SPA rotaları için dağıtımda index.html fallback yapılandırması gerekir.
+Vite'in gösterdiği yerel adresi açın. Vercel dağıtımında `vercel.json`, /quiz, /result ve /history rotalarını index.html dosyasına yönlendirir; diğer statik dağıtımlarda SPA fallback yapılandırması gerekir.
 
 ## Mimari
 - `src/data/QuizData.js`: kimlikleri kararlı, kategorili soru bankası.
